@@ -1,0 +1,23 @@
+const assert=require('assert');
+const flood=require('../color-flood/logic.js');
+const echo=require('../echo-pads/logic.js');
+const orbit=require('../orbit-slingshot/logic.js');
+const signal=require('../signal/logic.js');
+const harbor=require('../harbor-dodge/logic.js');
+let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name)};
+
+t('flood expands through chosen color',()=>{const g=[[0,1,2],[1,1,2],[2,2,2]];const r=flood.flood(g,1);
+assert.strictEqual(r[0][0],1);assert.strictEqual(r[0][1],1);assert.strictEqual(r[1][1],1);assert.strictEqual(r[2][2],2)});
+t('flood same color no-op',()=>{assert.deepStrictEqual(flood.flood([[1,2],[2,1]],1),[[1,2],[2,1]])});
+t('flood won',()=>{assert(flood.won([[3,3],[3,3]]));assert(!flood.won([[3,3],[3,1]]))});
+t('flood make shape',()=>{const g=flood.make(12,6,()=>0.5);assert.strictEqual(g.length,12);assert.strictEqual(g[0][0],3)});
+t('echo grows',()=>{assert.deepStrictEqual(echo.nextSeq([1],()=>0.9),[1,3])});
+t('echo check states',()=>{assert.strictEqual(echo.check([1,2],[1]),'ok');
+assert.strictEqual(echo.check([1,2],[1,2]),'complete');assert.strictEqual(echo.check([1,2],[2]),'wrong')});
+t('orbit gravity bends toward planet',()=>{const p=orbit.step({x:0,y:225,vx:100,vy:0},{x:400,y:225,mu:900000},0.1);
+assert(p.vx>100);assert(Math.abs(p.vy)<1e-9)});
+t('orbit hit',()=>{assert(orbit.hit({x:10,y:10},{x:12,y:12},5));assert(!orbit.hit({x:0,y:0},{x:50,y:50},5))});
+t('signal grade/best',()=>{assert.strictEqual(signal.grade(150),'Lightning');assert.strictEqual(signal.best([300,210,260]),210)});
+t('harbor collide/score',()=>{assert(harbor.collide({x:0,y:0,r:10},{x:15,y:0,r:10}));
+assert(!harbor.collide({x:0,y:0,r:5},{x:50,y:0,r:5}));assert.strictEqual(harbor.scoreFor(100,2),150)});
+console.log(n+' tests passed');
