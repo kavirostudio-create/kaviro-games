@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Ten small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -9,6 +9,11 @@ Five small browser games by Kaviro Studio — no installs, no ads, phone and des
 | Signal | Reaction | `signal/` |
 | Echo Pads | Memory | `echo-pads/` |
 | Orbit Slingshot | Physics | `orbit-slingshot/` |
+| Lantern Stack | Timing | `lantern-stack/` |
+| Word Bloom | Words | `word-bloom/` |
+| Four in a Row | Strategy | `four-in-a-row/` |
+| Lantern Maze | Maze | `lantern-maze/` |
+| Brick Garden | Classic | `brick-garden/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
