@@ -21,3 +21,28 @@ t('signal grade/best',()=>{assert.strictEqual(signal.grade(150),'Lightning');ass
 t('harbor collide/score',()=>{assert(harbor.collide({x:0,y:0,r:10},{x:15,y:0,r:10}));
 assert(!harbor.collide({x:0,y:0,r:5},{x:50,y:0,r:5}));assert.strictEqual(harbor.scoreFor(100,2),150)});
 console.log(n+' tests passed');
+
+const stack=require('../lantern-stack/logic.js');
+const word=require('../word-bloom/logic.js');
+const four=require('../four-in-a-row/logic.js');
+const maze=require('../lantern-maze/logic.js');
+const brick=require('../brick-garden/logic.js');
+t('stack trims overhang',()=>{const r=stack.place({x:100,w:200},{x:150,w:200});
+assert(r.ok);assert.deepStrictEqual(r.block,{x:150,w:150});assert(!stack.place({x:0,w:50},{x:100,w:50}).ok)});
+t('stack perfect + score',()=>{assert(stack.place({x:100,w:200},{x:102,w:200}).perfect);
+assert.strictEqual(stack.scoreFor(5,2),100)});
+t('word scramble/check/points',()=>{const s=word.scramble('lantern',()=>0.42);
+assert.strictEqual(s.split('').sort().join(''),'aelnnrt');assert(word.check('Lantern',' lantern '));
+assert.strictEqual(word.points('river',30),80)});
+t('four drop+winner',()=>{let b=four.empty();for(let i=0;i<4;i++)b=four.drop(b,i,1).board;
+assert.strictEqual(four.winner(b),1);assert.strictEqual(four.drop(b,0,2).row,4)});
+t('four ai blocks',()=>{let b=four.empty();for(let i=0;i<3;i++)b=four.drop(b,i,1).board;
+assert.strictEqual(four.aiMove(b),3)});
+t('maze solvable shape',()=>{const g=maze.make(11,()=>0.5);assert.strictEqual(g.length,11);
+assert.strictEqual(g[1][1],0);assert.strictEqual(g[9][9],0);
+assert(maze.solved(g,{r:9,c:9}));assert.strictEqual(maze.move(g,{r:1,c:1},-1,0).r,1)});
+t('brick bounce/paddle/hit',()=>{assert.strictEqual(brick.bounceWalls({x:2,y:50,vx:-100,vy:0},640,440,8).vx,100);
+assert(brick.paddleBounce({x:320,y:400,vx:0,vy:200},{x:270,y:405,w:100,h:12},8));
+assert(brick.brickHit({x:50,y:50},{x:30,y:40,w:58,h:20,alive:true},8));
+assert.strictEqual(brick.makeBricks(5,9).length,45)});
+console.log('extra: '+(n)+' tests total passed');
