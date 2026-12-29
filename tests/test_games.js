@@ -594,3 +594,86 @@ t('moles spawn/whack/timer/golden',()=>{
   assert(e.over);assert.strictEqual(e.timeLeft,0);
   assert(moles.rating(e).length>0)});
 console.log('batch10: '+n+' tests total passed');
+
+const fleet=require('../sapphire-fleet/logic.js');
+const pipes=require('../jade-pipes/logic.js');
+const golf=require('../emerald-golf/logic.js');
+const slots=require('../golden-slots/logic.js');
+const chess=require('../onyx-chess/logic.js');
+function rng(seed){return function(){seed=(seed*1103515245+12345)%2147483648;
+  return seed/2147483648;};}
+t('fleet placement/shoot/sink/win',()=>{
+  for(let i=0;i<50;i++){const s=fleet.make(rng(i+1));
+    assert.strictEqual(s.ships.length,4);
+    const cells=s.ships.flatMap(sh=>sh.cells);
+    assert.strictEqual(cells.length,12);
+    assert.strictEqual(new Set(cells.map(c=>c.join(','))).size,12);}
+  const s=fleet.make(rng(7));
+  assert.strictEqual(fleet.shoot(s,-1,0),null);
+  const empty=[];for(let y=0;y<8;y++)for(let x=0;x<8;x++)
+    if(!s.ships.some(sh=>sh.cells.some(c=>c[0]===x&&c[1]===y)))empty.push([x,y]);
+  assert.strictEqual(fleet.shoot(s,empty[0][0],empty[0][1]).result,'miss');
+  assert.strictEqual(fleet.shoot(s,empty[0][0],empty[0][1]),null);
+  let sunk=0;
+  for(const sh of s.ships)for(const c of sh.cells){
+    const r=fleet.shoot(s,c[0],c[1]);
+    assert(r.result==='hit'||r.result==='sunk');
+    if(r.result==='sunk')sunk++;}
+  assert.strictEqual(sunk,4);assert(s.won&&s.over);
+  assert.strictEqual(s.hits,12);assert(fleet.score(s)>0);
+  assert(fleet.rating(s).length>0);});
+t('pipes generated solvable/not pre-solved/rotate',()=>{
+  for(let i=0;i<60;i++){const s=pipes.make(rng(i+3));
+    assert(!pipes.won(s),'seed '+i+' should start unsolved');
+    pipes.solve(s);assert(pipes.won(s),'seed '+i+' solution must flow');
+    assert(pipes.flow(s).size>=s.path.length);}
+  const s=pipes.make(rng(11));
+  const before=s.tiles[12].rot;pipes.rotate(s,2,2);
+  assert.strictEqual(s.tiles[12].rot,(before+1)%4);
+  assert.strictEqual(s.moves,1);assert(pipes.rating(s).length>0);});
+t('golf shoot/roll/sink/bounce/verdict',()=>{
+  const s=golf.make(0);s.x=s.hx;s.y=s.hy+120;
+  assert(golf.shoot(s,-Math.PI/2,200));assert(!golf.shoot(s,0,200));
+  let guard=0;while(s.moving&&guard++<60*10)golf.step(s,1/60);
+  assert(s.sunk);assert.strictEqual(s.strokes,1);
+  assert.strictEqual(golf.verdict(1,3),'Hole in one!');
+  assert.strictEqual(golf.verdict(2,3),'Birdie!');
+  assert.strictEqual(golf.verdict(3,3),'Par. Clean.');
+  const b=golf.make(0);b.x=20;b.y=240;
+  golf.shoot(b,Math.PI,300);golf.step(b,1/30);
+  assert(b.x>=golf.R); // bounced off the left rail
+  guard=0;while(b.moving&&guard++<60*20)golf.step(b,1/60);
+  assert(!b.moving);assert(b.x>=golf.R&&b.x<=golf.W-golf.R);
+  assert.strictEqual(golf.HOLES.length,3);});
+t('slots payout/spin/balance',()=>{
+  assert.strictEqual(slots.payout(['7️⃣','7️⃣','7️⃣'],10),3000);
+  assert.strictEqual(slots.payout(['👑','👑','👑'],10),1200);
+  assert.strictEqual(slots.payout(['🍒','🍒','🍋'],10),30);
+  assert.strictEqual(slots.payout(['🍒','🍋','🔔'],10),10);
+  assert.strictEqual(slots.payout(['🍋','🍋','🔔'],10),10);
+  assert.strictEqual(slots.payout(['🍋','🔔','⭐'],10),0);
+  const seq=[0.99,0.99,0.99];let i=0;
+  const s=slots.make(()=>seq[i++%3]);
+  const r=slots.spin(s);
+  assert.deepStrictEqual(r.reels,['7️⃣','7️⃣','7️⃣']);
+  assert.strictEqual(r.win,3000);assert.strictEqual(s.balance,500-10+3000);
+  assert.strictEqual(s.biggest,3000);
+  const broke=slots.make(()=>0.3);broke.balance=10; // lemons, no pair of first two? all lemon
+  slots.spin(broke);assert(broke.balance>0);
+  const poor=slots.make(()=>0.3);poor.balance=5;
+  assert.strictEqual(slots.spin(poor),null);
+  assert(slots.rating(s).length>0);});
+t('chess mate-in-one puzzles',()=>{
+  const solutions=[[1,1],[6,6],[4,1],[3,1]];
+  for(let i=0;i<4;i++){const s=chess.make(i);
+    assert(!chess.isMate(s.board),'puzzle '+i+' not pre-mated');
+    const r=chess.tryMove(s,solutions[i][0],solutions[i][1]);
+    assert(r.ok&&r.mate,'puzzle '+i+' solution must mate');
+    assert(s.solved);}
+  const s=chess.make(0);
+  assert.strictEqual(chess.tryMove(s,2,2).ok,false); // own king
+  assert.strictEqual(chess.tryMove(s,4,3).ok,false); // not a queen line
+  const r=chess.tryMove(s,0,2);
+  assert(r.ok&&!r.mate);assert(!s.solved);
+  assert(chess.rating(s).length>0);});
+console.log('batch11: '+n+' tests total passed');
