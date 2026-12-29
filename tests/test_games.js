@@ -240,3 +240,69 @@ t('star step fire/hit/leak',()=>{
   star.step(s3,0.1,{},()=>0.5);assert.strictEqual(s3.lives,2);
   s3.lives=0;assert(star.over(s3))});
 console.log('batch6: '+n+' tests total passed');
+
+const reversi=require('../crown-reversi/logic.js');
+const bj=require('../royal-blackjack/logic.js');
+const blocks=require('../platinum-blocks/logic.js');
+const cogs=require('../clockwork-cogs/logic.js');
+const pearl=require('../pearl-dive/logic.js');
+t('reversi opening moves/flip/ai',()=>{
+  const b=reversi.empty();
+  assert.strictEqual(reversi.moves(b,1).length,4);
+  const n=reversi.apply(b,2,3,1);assert(n);
+  assert.deepStrictEqual(reversi.counts(n),{gold:4,slate:1});
+  assert.strictEqual(reversi.apply(b,0,0,1),null);
+  const m=reversi.aiMove(n,2);assert(m);assert(reversi.flips(n,m.r,m.c,2).length>0);
+  // full random game terminates with consistent counts
+  let g=reversi.empty(),p=1,guard=0;
+  while(!reversi.over(g)&&guard++<200){const ms=reversi.moves(g,p);
+    if(ms.length){const mv=ms[Math.floor(Math.random()*ms.length)];g=reversi.apply(g,mv.r,mv.c,p)}p=3-p}
+  const c=reversi.counts(g);assert(c.gold+c.slate<=64);assert(c.gold+c.slate>4)});
+t('blackjack value/dealer/outcome/payout',()=>{
+  const A={rank:14,suit:'♠'},K={rank:13,suit:'♥'},five={rank:5,suit:'♦'},nine={rank:9,suit:'♣'};
+  assert.strictEqual(bj.value([A,K]),21);assert(bj.isBlackjack([A,K]));
+  assert.strictEqual(bj.value([A,five,nine]),15);
+  assert.strictEqual(bj.outcome([A,K],[nine,nine]),'blackjack');
+  assert.strictEqual(bj.payout('blackjack',50),125);
+  assert.strictEqual(bj.outcome([K,nine],[nine,five,five]),'push');
+  assert.strictEqual(bj.outcome([K,nine,five],[K,nine]),'lose');
+  const r=bj.dealerPlay([nine,five],[{rank:2,suit:'♠'},{rank:13,suit:'♠'}]);
+  assert(bj.value(r.hand)>=17);
+  assert.strictEqual(bj.makeDeck().length,52);
+  assert.strictEqual(bj.label(A),'A♠')});
+t('blocks rotate/collide/merge/clear/spawn',()=>{
+  assert.deepStrictEqual(blocks.rotate(blocks.SHAPES.T),[[1,0],[1,1],[1,0]]);
+  const b=blocks.empty(10,20);
+  assert(blocks.collides(b,blocks.SHAPES.I,-1,0));
+  assert(blocks.collides(b,blocks.SHAPES.I,0,20));
+  assert(!blocks.collides(b,blocks.SHAPES.I,0,19));
+  let full=blocks.empty(4,3);full[2]=[1,1,1,1];full[1]=[1,0,1,1];
+  const r=blocks.clear(full);assert.strictEqual(r.lines,1);assert.strictEqual(r.score,100);
+  assert.deepStrictEqual(r.board[2],[1,0,1,1]);
+  const merged=blocks.merge(b,blocks.SHAPES.O,4,18,'O');
+  assert.strictEqual(merged[19][5],'O');
+  const sp=blocks.spawn(()=>0);assert.strictEqual(sp.key,'I')});
+t('cogs turn inverse/make/score',()=>{
+  let b=[[0,0,0],[0,0,0],[0,0,0]];
+  b=cogs.turn(b,1,1,1);
+  assert.strictEqual(b[1][1],1);assert.strictEqual(b[0][1],3);assert.strictEqual(b[0][0],0);
+  for(let i=0;i<3;i++)b=cogs.turn(b,1,1,1);
+  assert(cogs.solved(b));
+  for(let i=0;i<50;i++){const g=cogs.make(4,Math.random,7);
+    assert.strictEqual(g.length,4);assert(!cogs.solved(g))}
+  assert(cogs.score(5,10)>cogs.score(20,60))});
+t('pearl catch/miss/bomb',()=>{
+  const s=pearl.make(640,440);s.spawn=99;
+  s.items=[{x:320,y:390,vy:100,bomb:false,r:16}];
+  pearl.step(s,0.1,{pointerX:320},()=>0.5);
+  assert.strictEqual(s.score,15);assert.strictEqual(s.lives,3);
+  const s2=pearl.make(640,440);s2.spawn=99;
+  s2.items=[{x:100,y:445,vy:200,bomb:false,r:16}];
+  pearl.step(s2,0.1,{pointerX:320},()=>0.5);
+  assert.strictEqual(s2.lives,2);
+  const s3=pearl.make(640,440);s3.spawn=99;
+  s3.items=[{x:320,y:390,vy:100,bomb:true,r:16}];
+  pearl.step(s3,0.1,{pointerX:320},()=>0.5);
+  assert.strictEqual(s3.lives,2);assert.strictEqual(s3.score,0);
+  s3.lives=0;assert(pearl.over(s3))});
+console.log('batch7: '+n+' tests total passed');
