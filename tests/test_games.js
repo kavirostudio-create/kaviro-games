@@ -401,3 +401,101 @@ t('roulette wheel/color/payout/settle',()=>{
   const out=roulette.settle(500,'black',25,{number:2});
   assert.deepStrictEqual(out,{chips:525,back:50,profit:25})});
 console.log('batch8: '+n+' tests total passed');
+
+const knight=require('../emerald-knight/logic.js');
+const glide=require('../gilded-glide/logic.js');
+const bingo=require('../ruby-bingo/logic.js');
+const hanoi=require('../obsidian-towers/logic.js');
+const sokoban=require('../sapphire-sokoban/logic.js');
+t('knight moves/move/over',()=>{
+  const corner=knight.make(6,[0,0]);
+  assert.strictEqual(knight.moves(corner).length,2);
+  const s=knight.make(6,[2,2]);
+  assert(knight.moves(s).length>=4);
+  const [r,c]=knight.moves(s)[0];
+  assert(knight.move(s,r,c));assert.strictEqual(s.count,2);
+  assert(!knight.move(s,2,2)); // visited / not a knight jump back to start square value
+  assert.strictEqual(s.board[r][c],2);
+  // random tour terminates within 36
+  let g=knight.make(6,[0,0]),guard=0;
+  while(!knight.over(g)&&guard++<40){
+    const ms=knight.moves(g);
+    // Warnsdorff-ish: pick fewest onward moves for a longer tour
+    ms.sort((a,b)=>{
+      const sa=JSON.parse(JSON.stringify(g));knight.move(sa,a[0],a[1]);
+      const sb=JSON.parse(JSON.stringify(g));knight.move(sb,b[0],b[1]);
+      return knight.moves(sa).length-knight.moves(sb).length});
+    knight.move(g,ms[0][0],ms[0][1])}
+  assert(knight.over(g));assert(g.count>20);
+  assert(knight.rating(g).length>0)});
+t('glide flap/gravity/score/crash',()=>{
+  const s=glide.make();const y0=s.y;
+  glide.step(s,0.05,false,()=>0.5);
+  assert.strictEqual(s.y,y0); // not started yet
+  glide.step(s,0.05,true,()=>0.5);
+  assert(s.y<y0);assert(s.started);
+  const vy=s.vy;glide.step(s,0.05,false,()=>0.5);
+  assert(s.vy>vy); // gravity pulls back down
+  const s2=glide.make();s2.started=true;s2.y=225;s2.vy=0;s2.spawn=99;
+  s2.pipes=[{x:40,gapY:225,passed:false}];
+  glide.step(s2,0.05,false,()=>0.5);
+  assert.strictEqual(s2.score,1);assert(!s2.dead);
+  const s3=glide.make();s3.started=true;s3.y=40;s3.spawn=99;
+  s3.pipes=[{x:110,gapY:330,passed:false}];
+  glide.step(s3,0.016,false,()=>0.5);
+  assert(s3.dead);
+  const s4=glide.make();s4.started=true;s4.y=449;s4.spawn=99;s4.pipes=[];
+  glide.step(s4,0.05,false,()=>0.5);
+  assert(s4.dead);
+  assert(glide.medal(30).includes('Platinum'))});
+t('bingo card/draw/lines',()=>{
+  const s=bingo.make(Math.random);
+  assert.strictEqual(s.card[2][2],0);
+  const flat=s.card.flat().filter(v=>v!==0);
+  assert.strictEqual(new Set(flat).size,24);
+  for(let c=0;c<5;c++)for(let r=0;r<5;r++){
+    const v=s.card[r][c];
+    if(v)assert(v>c*15&&v<=c*15+15)}
+  assert.strictEqual(bingo.letter(1),'B');
+  assert.strictEqual(bingo.letter(75),'O');
+  const drawn=new Set();
+  let guard=0;
+  while(!s.won&&guard++<75){const b=bingo.draw(s);assert(b>=1&&b<=75);
+    assert(!drawn.has(b));drawn.add(b)}
+  assert(s.won);assert(bingo.lines(s).length>=1);
+  assert.strictEqual(bingo.draw(s),null);
+  // crafted row win
+  const s2=bingo.make(()=>0.5);
+  s2.drawn=s2.card[0].slice();
+  assert(bingo.lines(s2).includes('row0'))});
+t('hanoi move rules/solve',()=>{
+  const s=hanoi.make(4);
+  assert.deepStrictEqual(s.pegs[0],[4,3,2,1]);
+  assert(hanoi.canMove(s,0,1));assert(!hanoi.canMove(s,1,2));
+  assert(hanoi.move(s,0,1));
+  assert(!hanoi.move(s,0,1)); // disk 2 onto disk 1 is illegal
+  assert.strictEqual(s.moves,1);
+  assert.strictEqual(hanoi.minMoves(4),15);
+  // optimal recursive solution wins in exactly 15
+  const g=hanoi.make(4);
+  (function solve(n,from,to,via){
+    if(!n)return;solve(n-1,from,via,to);
+    assert(hanoi.move(g,from,to));solve(n-1,via,to,from)})(4,0,2,1);
+  assert(hanoi.won(g));assert.strictEqual(g.moves,15);
+  assert(hanoi.rating(g).includes('Flawless'))});
+t('sokoban parse/push/win/solvable',()=>{
+  const s=sokoban.parse(sokoban.LEVELS[0]);
+  assert.strictEqual(s.crates.length,2);
+  assert(!sokoban.move(s,'left')); // wall
+  assert(sokoban.move(s,'right')); // push onto seal
+  assert.strictEqual(s.pushes,1);
+  assert(sokoban.move(s,'down')); // push second crate onto seal
+  assert(sokoban.won(s));
+  for(const lvl of sokoban.LEVELS){
+    const st=sokoban.parse(lvl);
+    const sol=sokoban.solve(st);
+    assert(sol&&sol.length>0);
+    const replay=sokoban.parse(lvl);
+    for(const d of sol)assert(sokoban.move(replay,d));
+    assert(sokoban.won(replay))}});
+console.log('batch9: '+n+' tests total passed');
