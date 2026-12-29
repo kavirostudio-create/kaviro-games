@@ -142,3 +142,44 @@ t('sudoku solution valid, puzzle blanks',()=>{for(let i=0;i<50;i++){
   const bad=sudoku.solution(()=>0.5);bad[0][1]=bad[0][0];
   assert(sudoku.conflicts(bad).size>=2);assert(!sudoku.solved(bad))});
 console.log('batch4: '+n+' tests total passed');
+
+const marble=require('../marble-drop/logic.js');
+const cipher=require('../cipher-garden/logic.js');
+const defense=require('../lantern-defense/logic.js');
+const pairs=require('../velvet-pairs/logic.js');
+const slide=require('../tile-slide/logic.js');
+t('marble pegs/slots/step',()=>{assert.strictEqual(marble.pegs(640,560).length,72);
+  assert.strictEqual(marble.scoreAt(320,640),250);
+  assert.strictEqual(marble.scoreAt(5,640),10);
+  const b={x:320,y:500,vx:0,vy:0,r:13};
+  assert(marble.step(b,[],0.5,560))});
+t('cipher evaluate duplicates',()=>{assert.deepStrictEqual(
+  cipher.evaluate([1,1,2,3],[1,2,1,1]),{exact:1,near:2,won:false});
+  assert(cipher.evaluate([0,1,2,3],[0,1,2,3]).won);
+  assert.strictEqual(cipher.makeCode(()=>0.5).length,4);
+  assert.strictEqual(cipher.points(3),220)});
+t('defense path/wave/step kill+leak',()=>{const path=[{x:0,y:0},{x:100,y:0},{x:100,y:100}];
+  assert.strictEqual(defense.pathLength(path),200);
+  assert.deepStrictEqual(defense.posAt(path,150),{x:100,y:50});
+  assert.strictEqual(defense.makeWave(1).count,7);
+  const st={path:path,gold:0,lives:5,
+    enemies:[{dist:10,hp:5,speed:0,reward:7},{dist:199,hp:50,speed:100,reward:7}],
+    towers:[{x:10,y:0,range:50,damage:9,rate:.5,cool:0}]};
+  const r=defense.step(st,1);
+  assert.strictEqual(r.killed,1);assert.strictEqual(r.leaked,1);
+  assert.strictEqual(st.gold,7);assert.strictEqual(st.lives,4)});
+t('pairs deck/pair/score',()=>{const d=pairs.makeDeck(()=>0.42);
+  assert.strictEqual(d.length,16);
+  pairs.FACES.forEach(f=>assert.strictEqual(d.filter(c=>c.face===f).length,2));
+  assert(pairs.isPair({face:'★',id:1},{face:'★',id:2}));
+  assert(!pairs.isPair({face:'★',id:1},{face:'★',id:1}));
+  assert(pairs.score(8,30)>pairs.score(20,90))});
+t('slide shuffle solvable-by-construction + move/win',()=>{
+  for(let i=0;i<30;i++){const b=slide.shuffle(Math.random,60);
+    assert.strictEqual(b.slice().sort().join(''),'012345678');assert(!slide.won(b))}
+  let b=slide.solvedBoard();assert(slide.won(b));
+  b=slide.move(b,7);assert.strictEqual(b[8],8);assert(!slide.won(b));
+  assert.deepStrictEqual(slide.move(b,0),b);
+  assert.deepStrictEqual(slide.move(slide.solvedBoard(),0),slide.solvedBoard());
+  b=slide.move(b,8);assert(slide.won(b))});
+console.log('batch5: '+n+' tests total passed');
