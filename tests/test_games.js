@@ -95,3 +95,50 @@ assert.strictEqual(cards.guess({rank:9,suit:'♠'},{rank:9,suit:'♥'},'lower'),
 assert.strictEqual(cards.guess({rank:9,suit:'♠'},{rank:3,suit:'♥'},'higher'),'lose');
 assert.strictEqual(cards.points(3),25);assert.strictEqual(cards.label({rank:14,suit:'♠'}),'A♠')});
 console.log('batch3: '+n+' tests total passed');
+
+const snake=require('../paper-snake/logic.js');
+const gem=require('../gem-rows/logic.js');
+const dice=require('../dice-garden/logic.js');
+const quiz=require('../atlas-quiz/logic.js');
+const sudoku=require('../quiet-sudoku/logic.js');
+t('snake moves, eats, dies on wall',()=>{let s=snake.make(10,()=>0);
+  s.food={x:6,y:5};snake.step(s,()=>0);
+  assert.strictEqual(s.score,10);assert.strictEqual(s.snake.length,4);
+  snake.turn(s,{x:-1,y:0});assert.strictEqual(s.nextDir.x,1);
+  for(let i=0;i<10;i++)snake.step(s,()=>0);assert(!s.alive);
+  assert(snake.speed(0)>snake.speed(200))});
+t('gem board clean + swap resolves',()=>{for(let i=0;i<50;i++){
+  const b=gem.make(8,Math.random);assert.strictEqual(gem.matches(b).size,0);
+  assert(gem.hasMove(b))}
+  const b=[[0,0,1,2],[1,2,0,1],[2,1,2,0],[0,2,1,2]];
+  assert(!gem.trySwap(b,{r:0,c:0},{r:3,c:3}).valid);
+  const hit=[[0,0,1],[1,2,0],[2,1,0]];
+  let seed=7;const rng=()=>{seed=(seed*37+11)%97;return seed/97};
+  const r=gem.trySwap(hit,{r:0,c:2},{r:1,c:2},rng);
+  assert(r.valid);assert(r.score>=30);
+  assert.strictEqual(gem.matches(r.board).size,0)});
+t('dice scoring categories',()=>{assert.strictEqual(dice.score([6,6,6,1,2],'Sixes'),18);
+  assert.strictEqual(dice.score([2,2,2,5,5],'Full house'),25);
+  assert.strictEqual(dice.score([1,2,3,4,4],'Small straight'),30);
+  assert.strictEqual(dice.score([2,3,4,5,6],'Large straight'),40);
+  assert.strictEqual(dice.score([4,4,4,4,4],'Garden (five)'),50);
+  assert.strictEqual(dice.score([1,2,3,4,5],'Chance'),15);
+  assert.deepStrictEqual(dice.roll([1,2,3,4,5],[true,false,true,false,true],()=>0),
+    [1,1,3,1,5]);
+  assert.strictEqual(dice.bestCategory([6,6,6,6,6],{}).category,'Garden (five)')});
+t('quiz shape + points',()=>{const q=quiz.makeQuiz(()=>0.42,10);
+  assert.strictEqual(q.length,10);
+  q.forEach(item=>{assert.strictEqual(item.options.length,4);
+    assert(item.correct>=0&&item.correct<4);
+    assert.strictEqual(new Set(item.options).size,4)});
+  assert.strictEqual(quiz.points(10),150);assert.strictEqual(quiz.points(-3),100);
+  assert.strictEqual(quiz.grade(1400,10),'Atlas master')});
+t('sudoku solution valid, puzzle blanks',()=>{for(let i=0;i<50;i++){
+  const m=sudoku.make(Math.random,18);
+  assert(sudoku.solved(m.solution));
+  assert.strictEqual(sudoku.filled(m.puzzle),18);
+  m.puzzle.forEach((row,r)=>row.forEach((v,c)=>{
+    if(v)assert.strictEqual(v,m.solution[r][c])}))}
+  const bad=sudoku.solution(()=>0.5);bad[0][1]=bad[0][0];
+  assert(sudoku.conflicts(bad).size>=2);assert(!sudoku.solved(bad))});
+console.log('batch4: '+n+' tests total passed');
