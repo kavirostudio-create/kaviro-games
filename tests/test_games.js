@@ -499,3 +499,98 @@ t('sokoban parse/push/win/solvable',()=>{
     for(const d of sol)assert(sokoban.move(replay,d));
     assert(sokoban.won(replay))}});
 console.log('batch9: '+n+' tests total passed');
+
+const archery=require('../topaz-archery/logic.js');
+const checkers=require('../scarlet-checkers/logic.js');
+const mahjong=require('../moonstone-mahjong/logic.js');
+const pinball=require('../platinum-pinball/logic.js');
+const moles=require('../amber-moles/logic.js');
+t('archery rings/shoot/quiver',()=>{
+  assert.strictEqual(archery.ringScore(0,46),10);
+  assert.strictEqual(archery.ringScore(46,46),2);
+  assert.strictEqual(archery.ringScore(47,46),0);
+  // a bullseye exists in the angle/power grid for a calm target
+  let best=0;
+  for(let a=5;a<80;a+=2)for(let p=10;p<=100;p+=5){
+    const s=archery.start(archery.make(()=>0.5));
+    best=Math.max(best,archery.shoot(s,a,p).points);}
+  assert.strictEqual(best,10);
+  const s=archery.start(archery.make(Math.random));
+  for(let i=0;i<10;i++)assert(archery.shoot(s,30,60));
+  assert(archery.over(s));assert.strictEqual(archery.shoot(s,30,60),null);
+  assert(s.score>=0&&s.score<=100);
+  assert(archery.rating(s).length>0)});
+t('checkers setup/mandatory capture/king/ai game',()=>{
+  const s=checkers.make();
+  assert.deepStrictEqual(checkers.counts(s),{r:12,b:12});
+  assert.strictEqual(checkers.moves(s,'r').length,7);
+  // crafted capture is mandatory
+  const g=checkers.make();
+  g.board=Array.from({length:8},()=>Array(8).fill(null));
+  g.board[5][2]='r';g.board[4][3]='b';g.board[6][5]='r';g.board[0][1]='b';
+  const ms=checkers.moves(g,'r');
+  assert.strictEqual(ms.length,1);assert(ms[0].capture);
+  assert(checkers.apply(g,ms[0]));
+  assert.strictEqual(g.captured.r,1);assert.strictEqual(g.turn,'b');
+  // promotion
+  const k=checkers.make();
+  k.board=Array.from({length:8},()=>Array(8).fill(null));
+  k.board[1][2]='r';k.board[6][5]='b';
+  assert(checkers.apply(k,{from:[1,2],to:[0,3],capture:null}));
+  assert.strictEqual(k.board[0][3],'R');
+  // full random-vs-AI games terminate with a winner
+  for(let game=0;game<10;game++){
+    const st=checkers.make();let guard=0;
+    while(!checkers.winner(st)&&guard++<600){
+      if(st.turn==='r'){const m=checkers.moves(st,'r');
+        checkers.apply(st,m[Math.floor(Math.random()*m.length)]);}
+      else checkers.aiMove(st);}
+    assert(checkers.winner(st),'game '+game+' should finish');}});
+t('mahjong solvable/free/pairs',()=>{
+  for(let i=0;i<30;i++){
+    const s=mahjong.make();
+    assert.strictEqual(mahjong.remaining(s),40);
+    assert.strictEqual(s.solution.length,20);
+    for(const[a,b]of s.solution)assert(mahjong.tryPair(s,a,b));
+    assert(mahjong.won(s));}
+  const s=mahjong.make(()=>0.42);
+  // a covered bottom tile is not free
+  const covered=s.tiles.find(t=>t.z===0&&s.tiles.some(o=>o.z===1&&o.x===t.x&&o.y===t.y));
+  assert(covered);assert(!mahjong.isFree(s.tiles,covered));
+  assert(!mahjong.tryPair(s,0,0));
+  const h=mahjong.hint(s);
+  if(h)assert.strictEqual(s.tiles[h[0]].sym,s.tiles[h[1]].sym);
+  assert(mahjong.availablePairs(s)>=0)});
+t('pinball launch/bumpers/drain/over',()=>{
+  const s=pinball.make();
+  assert(pinball.launch(s,0.9));assert(!pinball.launch(s,0.9));
+  // ball dropped on centre bumper scores
+  const b=pinball.make();b.launched=true;b.x=180;b.y=180;b.vx=0;b.vy=300;
+  for(let i=0;i<30&&b.score===0;i++)pinball.step(b,1/60);
+  assert(b.score>=250);
+  // no-flipper games drain all 3 balls and end
+  const g=pinball.make();pinball.launch(g,0.85);let guard=0;
+  while(!pinball.over(g)&&guard++<60*180){
+    pinball.step(g,1/60);
+    if(!g.launched&&g.balls>0)pinball.launch(g,0.85);}
+  assert(pinball.over(g));assert(g.score>0);
+  assert(pinball.rating(g).length>0)});
+t('moles spawn/whack/timer/golden',()=>{
+  const s=moles.make(()=>0.5);
+  moles.tick(s,0.1);assert(s.active>=0);
+  const pts=moles.whack(s,s.active);
+  assert(pts===10||pts===50);assert.strictEqual(s.score,pts);
+  assert.strictEqual(moles.whack(s,0),0); // nothing up right after a bonk
+  // golden mole pays 50 (rng: hole pick then golden roll <0.12)
+  const seq=[0.1,0.05];let i=0;
+  const g=moles.make(()=>seq[i++%seq.length]);
+  moles.spawn(g);assert(g.golden);
+  assert.strictEqual(moles.whack(g,g.active),50);
+  // speed rises over time; game ends at 45s
+  const fast=moles.make(Math.random);fast.timeLeft=5;
+  assert(moles.interval(fast)<moles.interval(moles.make(Math.random)));
+  const e=moles.make(Math.random);
+  for(let t2=0;t2<50;t2+=0.5)moles.tick(e,0.5);
+  assert(e.over);assert.strictEqual(e.timeLeft,0);
+  assert(moles.rating(e).length>0)});
+console.log('batch10: '+n+' tests total passed');
