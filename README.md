@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Forty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Forty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -45,6 +45,11 @@ Forty small browser games by Kaviro Studio — no installs, no ads, phone and de
 | Copper Racer | Racing | `copper-racer/` |
 | Silk Trader | Trading | `silk-trader/` |
 | Golden Roulette | Roulette | `golden-roulette/` |
+| Emerald Knight | Knight's Tour | `emerald-knight/` |
+| Gilded Glide | Flappy | `gilded-glide/` |
+| Ruby Bingo | Bingo | `ruby-bingo/` |
+| Obsidian Towers | Hanoi | `obsidian-towers/` |
+| Sapphire Sokoban | Sokoban | `sapphire-sokoban/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
