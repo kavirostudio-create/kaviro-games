@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Ten small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Fifteen small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -14,6 +14,11 @@ Ten small browser games by Kaviro Studio — no installs, no ads, phone and desk
 | Four in a Row | Strategy | `four-in-a-row/` |
 | Lantern Maze | Maze | `lantern-maze/` |
 | Brick Garden | Classic | `brick-garden/` |
+| Rhythm Lanes | Rhythm | `rhythm-lanes/` |
+| Pebble Field | Logic | `pebble-field/` |
+| Tile Merge | Merge | `tile-merge/` |
+| Stepping Stones | Platformer | `stepping-stones/` |
+| Card Duel | Cards | `card-duel/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
