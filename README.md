@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Twenty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Thirty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -29,6 +29,11 @@ Twenty-five small browser games by Kaviro Studio — no installs, no ads, phone 
 | Lantern Defense | Tower Defense | `lantern-defense/` |
 | Velvet Pairs | Pairs | `velvet-pairs/` |
 | Tile Slide | Sliding Puzzle | `tile-slide/` |
+| Lantern Grid | Lights Out | `lantern-grid/` |
+| Ember Words | Word Guess | `ember-words/` |
+| Velvet Pong | Pong | `velvet-pong/` |
+| Marble Cross | Tic-Tac-Toe | `marble-cross/` |
+| Starfall Defender | Shooter | `starfall-defender/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
