@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Fifty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Sixty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -60,6 +60,11 @@ Fifty-five small browser games by Kaviro Studio — no installs, no ads, phone a
 | Emerald Golf | Mini Golf | `emerald-golf/` |
 | Golden Slots | Slots | `golden-slots/` |
 | Onyx Chess | Chess Puzzles | `onyx-chess/` |
+| Opal Nonogram | Nonogram | `opal-nonogram/` |
+| Amber Backgammon | Backgammon | `amber-backgammon/` |
+| Velvet Billiards | Billiards | `velvet-billiards/` |
+| Golden Pyramid | Solitaire | `golden-pyramid/` |
+| Sapphire Word Search | Word Search | `sapphire-word-search/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
