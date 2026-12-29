@@ -306,3 +306,98 @@ t('pearl catch/miss/bomb',()=>{
   assert.strictEqual(s3.lives,2);assert.strictEqual(s3.score,0);
   s3.lives=0;assert(pearl.over(s3))});
 console.log('batch7: '+n+' tests total passed');
+
+const domino=require('../ivory-dominoes/logic.js');
+const pegs=require('../crystal-pegs/logic.js');
+const racer=require('../copper-racer/logic.js');
+const trader=require('../silk-trader/logic.js');
+const roulette=require('../golden-roulette/logic.js');
+t('domino deck/deal/place/ai/full game',()=>{
+  assert.strictEqual(domino.deck().length,28);
+  const s=domino.make(()=>0.42);
+  assert.strictEqual(s.hand.length,7);assert.strictEqual(s.ai.length,7);
+  assert.strictEqual(s.boneyard.length,14);
+  assert.strictEqual(domino.playable(s.hand,s).length,7);
+  const first=s.hand[0].slice();
+  assert(domino.place(s,'you',0,'right'));
+  assert.deepStrictEqual(domino.ends(s),first);
+  // a matching tile orients correctly on the right end
+  const s2=domino.make(()=>0.1);s2.chain=[[3,5]];s2.hand=[[5,2],[1,1]];
+  assert(domino.place(s2,'you',0,'right'));
+  assert.deepStrictEqual(s2.chain[1],[5,2]);
+  assert(!domino.place(s2,'you',0,'right')); // [1,1] matches neither 3 nor 2
+  s2.hand=[[3,6]];assert(domino.place(s2,'you',0,'left'));
+  assert.deepStrictEqual(s2.chain[0],[6,3]);
+  // full game vs AI terminates
+  for(let g=0;g<30;g++){const st=domino.make(Math.random);let guard=0;
+    while(!st.over&&guard++<300){
+      const opts=domino.playable(st.hand,st);
+      if(opts.length){const i=opts[0],e=domino.ends(st);
+        domino.place(st,'you',i,!e||st.hand[i].includes(e[1])?'right':'left')}
+      else if(st.boneyard.length)domino.draw(st,'you');
+      else{st.passes++;domino.finish(st)}
+      if(!st.over)domino.aiTurn(st)}
+    assert(st.over);assert(['you','ai','draw'].includes(st.winner))}});
+t('pegs make/moves/apply/over',()=>{
+  const b=pegs.make();
+  assert.strictEqual(pegs.remaining(b),32);
+  assert.strictEqual(pegs.moves(b).length,4);
+  const m=pegs.moves(b)[0],n=pegs.apply(b,m);
+  assert.strictEqual(pegs.remaining(n),31);
+  assert.strictEqual(n[m.to[0]][m.to[1]],1);
+  assert.strictEqual(n[m.over[0]][m.over[1]],0);
+  assert.strictEqual(pegs.remaining(b),32); // immutable
+  // random playout terminates, never gains pegs
+  let g=pegs.make(),guard=0;
+  while(!pegs.over(g)&&guard++<40){const ms=pegs.moves(g);
+    g=pegs.apply(g,ms[Math.floor(Math.random()*ms.length)])}
+  assert(pegs.over(g));assert(pegs.remaining(g)>=1);
+  assert(pegs.rating(g).length>0);
+  assert(!pegs.valid(0,0));assert(pegs.valid(3,3))});
+t('racer step coin/crash/score',()=>{
+  const s=racer.make();s.spawn=99;
+  s.items=[{lane:1,y:330,coin:true}];
+  racer.step(s,0.05,{},()=>0.5);
+  assert.strictEqual(s.coins,1);assert.strictEqual(s.shields,3);
+  const s2=racer.make();s2.spawn=99;
+  s2.items=[{lane:1,y:330,coin:false}];
+  racer.step(s2,0.05,{},()=>0.5);
+  assert.strictEqual(s2.shields,2);assert(s2.invuln>0);
+  // invulnerable: second crate in window does no damage
+  s2.items=[{lane:1,y:330,coin:false}];s2.spawn=99;
+  racer.step(s2,0.05,{},()=>0.5);
+  assert.strictEqual(s2.shields,2);
+  const s3=racer.make();racer.step(s3,0.1,{lane:0},()=>0.5);
+  assert(s3.x<320);assert(racer.score(s3)>=0);
+  s3.shields=0;assert(racer.over(s3))});
+t('trader buy/sell/day/worth',()=>{
+  const s=trader.make(()=>0.5);
+  assert.strictEqual(s.cash,300);assert.strictEqual(s.goods.length,4);
+  const silk=s.goods[0],p=silk.price;
+  assert.strictEqual(trader.buy(s,'silk',2),2);
+  assert.strictEqual(s.cash,300-2*p);assert.strictEqual(silk.owned,2);
+  assert.strictEqual(trader.worth(s),300);
+  assert.strictEqual(trader.sell(s,'silk',99),2);
+  assert.strictEqual(s.cash,300);
+  assert.strictEqual(trader.buy(s,'jade',999),Math.floor(300/s.goods[3].price));
+  for(let i=0;i<20;i++)trader.nextDay(s,Math.random);
+  assert.strictEqual(s.day,12);assert(trader.over(s));
+  for(const g of s.goods)assert(g.price>=3);
+  assert(trader.verdict(s).includes('gold'))});
+t('roulette wheel/color/payout/settle',()=>{
+  assert.strictEqual(roulette.WHEEL.length,37);
+  assert.strictEqual(new Set(roulette.WHEEL).size,37);
+  assert.strictEqual(roulette.color(0),'green');
+  assert.strictEqual(roulette.color(1),'red');
+  assert.strictEqual(roulette.color(2),'black');
+  assert.strictEqual(roulette.payout('red',3,25),50);
+  assert.strictEqual(roulette.payout('red',2,25),0);
+  assert.strictEqual(roulette.payout('red',0,25),0);
+  assert.strictEqual(roulette.payout('zero',0,25),900);
+  assert.strictEqual(roulette.payout('d2',20,25),75);
+  assert.strictEqual(roulette.payout('even',0,25),0);
+  const r=roulette.spin(()=>0);
+  assert.strictEqual(r.number,0);
+  const out=roulette.settle(500,'black',25,{number:2});
+  assert.deepStrictEqual(out,{chips:525,back:50,profit:25})});
+console.log('batch8: '+n+' tests total passed');
