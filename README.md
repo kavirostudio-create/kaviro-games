@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Fifty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Fifty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -55,6 +55,11 @@ Fifty small browser games by Kaviro Studio — no installs, no ads, phone and de
 | Moonstone Mahjong | Mahjong | `moonstone-mahjong/` |
 | Platinum Pinball | Pinball | `platinum-pinball/` |
 | Amber Moles | Whack-a-Mole | `amber-moles/` |
+| Sapphire Fleet | Battleship | `sapphire-fleet/` |
+| Jade Pipes | Pipe Puzzle | `jade-pipes/` |
+| Emerald Golf | Mini Golf | `emerald-golf/` |
+| Golden Slots | Slots | `golden-slots/` |
+| Onyx Chess | Chess Puzzles | `onyx-chess/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
