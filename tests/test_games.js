@@ -183,3 +183,60 @@ t('slide shuffle solvable-by-construction + move/win',()=>{
   assert.deepStrictEqual(slide.move(slide.solvedBoard(),0),slide.solvedBoard());
   b=slide.move(b,8);assert(slide.won(b))});
 console.log('batch5: '+n+' tests total passed');
+
+const grid=require('../lantern-grid/logic.js');
+const ember=require('../ember-words/logic.js');
+const pong=require('../velvet-pong/logic.js');
+const cross=require('../marble-cross/logic.js');
+const star=require('../starfall-defender/logic.js');
+t('grid press toggles cross, generated solvable shape',()=>{
+  let b=[[0,0,0],[0,0,0],[0,0,0]];b=grid.press(b,1,1);
+  assert.strictEqual(grid.lit(b),5);assert.strictEqual(b[0][0],0);
+  b=grid.press(b,1,1);assert(grid.won(b));
+  for(let i=0;i<50;i++){const g=grid.make(5,Math.random,8);
+    assert.strictEqual(g.length,5);assert(!grid.won(g))}
+  assert(grid.score(5,10)>grid.score(20,60))});
+t('ember guess/mask/state',()=>{
+  let g=ember.guess('lantern','a',[]);assert(g.hit);
+  g=ember.guess('lantern','z',g.guessed);assert(!g.hit);
+  assert.strictEqual(ember.mask('lantern',g.guessed),'_ a _ _ _ _ _');
+  assert.strictEqual(ember.misses('lantern',g.guessed),1);
+  assert.strictEqual(ember.state('ab',['a','b']),'won');
+  assert.strictEqual(ember.state('ab',['c','d','e','f','g','h']),'lost');
+  assert(ember.WORDS.includes(ember.pick(()=>0)))});
+t('pong step scores and bounces',()=>{
+  const s=pong.make(640,400);
+  s.ball={x:650,y:200,vx:300,vy:0,r:9};pong.step(s,0.1,{});
+  assert.strictEqual(s.scoreL,1);
+  const s2=pong.make(640,400);s2.ball={x:320,y:8,vx:0,vy:-200,r:9};
+  pong.step(s2,0.05,{});assert(s2.ball.vy>0);
+  const s3=pong.make(640,400);s3.ball={x:40,y:200,vx:-400,vy:0,r:9};
+  pong.step(s3,0.05,{pointerY:200});assert(s3.ball.vx>0);
+  s3.scoreL=7;assert.strictEqual(pong.winner(s3),'left')});
+t('cross winner/minimax blocks and wins',()=>{
+  assert.strictEqual(cross.winner(['X','X','X','','O','','O','','']),'X');
+  assert.strictEqual(cross.winner(['X','O','X','X','O','O','O','X','X']),'draw');
+  // O to move must block X at 2
+  assert.strictEqual(cross.minimax(['X','X','','O','','','','',''],'O').move,2);
+  // O takes winning move
+  assert.strictEqual(cross.minimax(['O','O','','X','X','','','',''],'O').move,2);
+  // perfect O never loses vs random X
+  for(let game=0;game<60;game++){let b=Array(9).fill('');
+    while(!cross.winner(b)){const m=cross.moves(b);
+      b[m[Math.floor(Math.random()*m.length)]]='X';
+      if(cross.winner(b))break;b[cross.minimax(b.slice(),'O').move]='O'}
+    assert.notStrictEqual(cross.winner(b),'X')}});
+t('star step fire/hit/leak',()=>{
+  const s=star.make(640,440);
+  star.step(s,0.1,{fire:true},()=>0.5);
+  assert.strictEqual(s.bullets.length,1);
+  const s2=star.make(640,440);s2.spawn=99;
+  s2.rocks=[{x:320,y:300,r:20,vy:0,vx:0}];
+  s2.bullets=[{x:320,y:310,vy:-520}];
+  star.step(s2,0.01,{},()=>0.5);
+  assert.strictEqual(s2.score,10);assert.strictEqual(s2.rocks.length,0);
+  const s3=star.make(640,440);s3.spawn=99;
+  s3.rocks=[{x:100,y:445,r:16,vy:200,vx:0}];
+  star.step(s3,0.1,{},()=>0.5);assert.strictEqual(s3.lives,2);
+  s3.lives=0;assert(star.over(s3))});
+console.log('batch6: '+n+' tests total passed');
