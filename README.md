@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Thirty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Thirty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -34,6 +34,12 @@ Thirty small browser games by Kaviro Studio — no installs, no ads, phone and d
 | Velvet Pong | Pong | `velvet-pong/` |
 | Marble Cross | Tic-Tac-Toe | `marble-cross/` |
 | Starfall Defender | Shooter | `starfall-defender/` |
+
+| Crown Reversi | Reversi | `crown-reversi/` |
+| Royal Blackjack | Blackjack | `royal-blackjack/` |
+| Platinum Blocks | Falling Blocks | `platinum-blocks/` |
+| Clockwork Cogs | Clockwork Puzzle | `clockwork-cogs/` |
+| Pearl Dive | Catch | `pearl-dive/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
