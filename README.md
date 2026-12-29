@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Forty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Fifty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -50,6 +50,11 @@ Forty-five small browser games by Kaviro Studio — no installs, no ads, phone a
 | Ruby Bingo | Bingo | `ruby-bingo/` |
 | Obsidian Towers | Hanoi | `obsidian-towers/` |
 | Sapphire Sokoban | Sokoban | `sapphire-sokoban/` |
+| Topaz Archery | Archery | `topaz-archery/` |
+| Scarlet Checkers | Checkers | `scarlet-checkers/` |
+| Moonstone Mahjong | Mahjong | `moonstone-mahjong/` |
+| Platinum Pinball | Pinball | `platinum-pinball/` |
+| Amber Moles | Whack-a-Mole | `amber-moles/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
