@@ -677,3 +677,125 @@ t('chess mate-in-one puzzles',()=>{
   assert(r.ok&&!r.mate);assert(!s.solved);
   assert(chess.rating(s).length>0);});
 console.log('batch11: '+n+' tests total passed');
+
+const nonogram=require('../opal-nonogram/logic.js');
+const backgammon=require('../amber-backgammon/logic.js');
+const billiards=require('../velvet-billiards/logic.js');
+const pyramid=require('../golden-pyramid/logic.js');
+const wordsearch=require('../sapphire-word-search/logic.js');
+t('nonogram clues/toggle/solve all',()=>{
+  assert.deepStrictEqual(nonogram.clues('X.XX.'),[1,2]);
+  assert.deepStrictEqual(nonogram.clues('.....'),[0]);
+  for(let i=0;i<3;i++){const s=nonogram.make(i);
+    assert.strictEqual(s.rowClues.length,5);assert.strictEqual(s.colClues.length,5);
+    assert(!s.solved);
+    for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(s.sol[y][x])nonogram.toggle(s,x,y);
+    assert(s.solved,'puzzle '+i+' solution must solve');
+    assert.strictEqual(s.mistakes,0);}
+  const s=nonogram.make(0);
+  const empty=s.sol.flatMap((r,y)=>r.map((v,x)=>[x,y,v])).find(c=>!c[2]);
+  nonogram.toggle(s,empty[0],empty[1]);assert.strictEqual(s.mistakes,1);
+  nonogram.toggle(s,empty[0],empty[1]);assert.strictEqual(nonogram.filled(s),0);
+  assert.strictEqual(nonogram.toggle(s,9,9),false);
+  assert(nonogram.rating(s).length>0);});
+t('backgammon roll/move/hit/block/win/ai game',()=>{
+  const seq=[0,0.99];let i=0;const s=backgammon.make(()=>seq[i++%2]);
+  assert.strictEqual(backgammon.roll(s),1);
+  assert(backgammon.moves(s,'you').length===4);
+  assert(backgammon.apply(s,'you',{i:0}));
+  assert.strictEqual(s.you[0],1);assert.strictEqual(s.turn,'house');
+  // hit a lone checker
+  const h=backgammon.make(()=>0.5);h.dice=3;h.you=[2,0,0,0];h.house=[5,0,0,0];
+  const hm=backgammon.moves(h,'you').find(m=>m.i===0);assert(hm.hit);
+  assert(backgammon.apply(h,'you',hm));assert.strictEqual(h.house[0],0);
+  // blocked point (2 opponents)
+  const b=backgammon.make(()=>0.5);b.dice=3;b.you=[2,17,17,17];b.house=[5,5,0,0];
+  assert(!backgammon.moves(b,'you').some(m=>m.i===0));
+  // win by bearing home
+  const w=backgammon.make(()=>0.99);w.dice=6;w.you=[15,18,18,18];
+  assert(backgammon.apply(w,'you',{i:0}));assert(w.over&&w.winner==='you');
+  // full random-vs-AI games terminate
+  for(let g=0;g<20;g++){const st=backgammon.make(rng(g+5));let guard=0;
+    while(!st.over&&guard++<2000){
+      if(st.turn==='you'){backgammon.roll(st);const ms=backgammon.moves(st,'you');
+        if(ms.length)backgammon.apply(st,'you',ms[Math.floor(Math.random()*ms.length)]);
+        else{st.dice=null;st.turn='house';}}
+      else backgammon.aiTurn(st);}
+    assert(st.over,'game '+g+' should finish');}
+  assert(backgammon.rating(s).length>0);});
+t('billiards shoot/collide/pocket/scratch/settle',()=>{
+  const s=billiards.make();
+  assert.strictEqual(s.balls.length,6);
+  assert(billiards.shoot(s,0,500));assert(!billiards.shoot(s,0,500));
+  let guard=0;while(s.moving&&guard++<60*30)billiards.step(s,1/60);
+  assert(!s.moving);assert.strictEqual(s.shots,1);
+  // ball placed at a pocket mouth with velocity sinks and scores
+  const p=billiards.make();p.balls=[{x:40,y:24,vx:-260,vy:0,c:'#000',n:3}];
+  p.cue={x:320,y:180,vx:1,vy:0};p.moving=true;
+  guard=0;while(p.balls.length&&guard++<600)billiards.step(p,1/60);
+  assert.strictEqual(p.balls.length,0);assert.strictEqual(p.score,30);
+  // cue scratch costs 15 and respots
+  const c=billiards.make();c.score=40;c.cue={x:40,y:24,vx:-300,vy:0};c.moving=true;
+  guard=0;while(c.moving&&guard++<60*30)billiards.step(c,1/60);
+  assert.strictEqual(c.score,25);assert.strictEqual(c.cue.x,150);
+  // balls stay in bounds over a hard break
+  const br=billiards.make();billiards.shoot(br,0.03,620);guard=0;
+  while(br.moving&&guard++<60*60){billiards.step(br,1/60);
+    for(const b of [br.cue,...br.balls])
+      assert(b.x>=billiards.R-0.01&&b.x<=billiards.W-billiards.R+0.01&&
+             b.y>=billiards.R-0.01&&b.y<=billiards.H-billiards.R+0.01);}
+  assert(billiards.rating(br).length>0);});
+t('pyramid deal/exposed/pairs/king/waste/over',()=>{
+  for(let i=0;i<20;i++){const s=pyramid.make(rng(i+2));
+    assert.strictEqual(pyramid.remaining(s),28);
+    assert.strictEqual(s.stock.length,24);
+    const ids=[...s.pyr.flat(),...s.stock].map(c=>c.id);
+    assert.strictEqual(new Set(ids).size,52);
+    // only bottom row exposed at start
+    for(let r2=0;r2<6;r2++)for(let j=0;j<=r2;j++)assert(!pyramid.exposed(s,r2,j));
+    for(let j=0;j<7;j++)assert(pyramid.exposed(s,6,j));}
+  // crafted pairs
+  const s=pyramid.make(rng(3));
+  s.pyr[6][0]={r:5,s:'♠',id:'x5'};s.pyr[6][1]={r:8,s:'♥',id:'x8'};
+  assert(pyramid.pairPyramid(s,[6,0],[6,1]));
+  assert.strictEqual(pyramid.remaining(s),26);
+  assert(!pyramid.pairPyramid(s,[6,0],[6,2])); // gone card
+  s.pyr[6][2]={r:13,s:'♣',id:'xK'};
+  assert(pyramid.removeKing(s,6,2));
+  // waste pair + waste king
+  const w=pyramid.make(rng(4));
+  w.pyr[6][0]={r:4,s:'♦',id:'y4'};w.waste=[{r:9,s:'♠',id:'y9'}];
+  assert(pyramid.pairWaste(w,6,0));assert.strictEqual(w.waste.length,0);
+  w.waste=[{r:13,s:'♥',id:'yK'}];assert(pyramid.removeWasteKing(w));
+  const d=pyramid.make(rng(5));const before=d.stock.length;
+  assert(pyramid.draw(d));assert.strictEqual(d.stock.length,before-1);
+  assert.strictEqual(pyramid.topWaste(d),d.waste[0]);
+  // clearing the pyramid wins
+  const win=pyramid.make(rng(6));
+  win.pyr=win.pyr.map(line=>line.map(()=>null));win.pyr[6][0]={r:13,s:'♠',id:'zK'};
+  pyramid.removeKing(win,6,0);assert(win.over&&win.won);
+  assert(pyramid.rating(win).length>0);});
+t('wordsearch placement/select/reverse/win',()=>{
+  for(let i=0;i<40;i++){const s=wordsearch.make(rng(i+9));
+    assert.strictEqual(s.placed.length,6);
+    assert.strictEqual(s.grid.length,8);
+    for(const p of s.placed){
+      assert.strictEqual(p.cells.map(c=>s.grid[c[1]][c[0]]).join(''),p.word);
+      const xs=p.cells.map(c=>c[0]),ys=p.cells.map(c=>c[1]);
+      assert(new Set(xs).size===1||new Set(ys).size===1,'straight line');}
+    assert(s.grid.flat().every(ch=>/^[A-Z]$/.test(ch)));}
+  const s=wordsearch.make(rng(21));
+  const p=s.placed[0];
+  assert.strictEqual(wordsearch.trySelect(s,[0,0],[0,0]),null);
+  assert.strictEqual(wordsearch.trySelect(s,p.cells[p.cells.length-1],p.cells[0]),p.word);
+  assert.strictEqual(s.found,1);
+  assert.strictEqual(wordsearch.trySelect(s,p.cells[0],p.cells[p.cells.length-1]),null); // already found
+  for(const q of s.placed.slice(1))
+    assert.strictEqual(wordsearch.trySelect(s,q.cells[0],q.cells[q.cells.length-1]),q.word);
+  assert(s.over);assert.strictEqual(wordsearch.foundCells(s).size,
+    s.placed.reduce((a,q)=>a+q.cells.length,0)-overlapCount(s));
+  function overlapCount(st){const seen=new Set();let dup=0;
+    st.placed.forEach(q=>q.cells.forEach(c=>{const k=c.join(',');
+      if(seen.has(k))dup++;seen.add(k);}));return dup;}
+  assert(wordsearch.rating(s).length>0);});
+console.log('batch12: '+n+' tests total passed');
