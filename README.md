@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Fifteen small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Twenty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -19,6 +19,11 @@ Fifteen small browser games by Kaviro Studio — no installs, no ads, phone and 
 | Tile Merge | Merge | `tile-merge/` |
 | Stepping Stones | Platformer | `stepping-stones/` |
 | Card Duel | Cards | `card-duel/` |
+| Paper Snake | Snake | `paper-snake/` |
+| Gem Rows | Match-3 | `gem-rows/` |
+| Dice Garden | Dice | `dice-garden/` |
+| Atlas Quiz | Quiz | `atlas-quiz/` |
+| Quiet Sudoku | Sudoku | `quiet-sudoku/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
