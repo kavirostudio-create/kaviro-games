@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Thirty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Forty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -40,6 +40,11 @@ Thirty-five small browser games by Kaviro Studio — no installs, no ads, phone 
 | Platinum Blocks | Falling Blocks | `platinum-blocks/` |
 | Clockwork Cogs | Clockwork Puzzle | `clockwork-cogs/` |
 | Pearl Dive | Catch | `pearl-dive/` |
+| Ivory Dominoes | Dominoes | `ivory-dominoes/` |
+| Crystal Pegs | Peg Solitaire | `crystal-pegs/` |
+| Copper Racer | Racing | `copper-racer/` |
+| Silk Trader | Trading | `silk-trader/` |
+| Golden Roulette | Roulette | `golden-roulette/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
