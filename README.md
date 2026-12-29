@@ -1,6 +1,6 @@
 # Kaviro Games
 
-Twenty small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
+Twenty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
 
 | Game | Genre | Play |
 |---|---|---|
@@ -24,6 +24,11 @@ Twenty small browser games by Kaviro Studio — no installs, no ads, phone and d
 | Dice Garden | Dice | `dice-garden/` |
 | Atlas Quiz | Quiz | `atlas-quiz/` |
 | Quiet Sudoku | Sudoku | `quiet-sudoku/` |
+| Marble Drop | Pachinko | `marble-drop/` |
+| Cipher Garden | Codebreaker | `cipher-garden/` |
+| Lantern Defense | Tower Defense | `lantern-defense/` |
+| Velvet Pairs | Pairs | `velvet-pairs/` |
+| Tile Slide | Sliding Puzzle | `tile-slide/` |
 
 Live: https://kavirostudio-create.github.io/kaviro-games/
 
