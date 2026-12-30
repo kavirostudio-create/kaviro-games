@@ -799,3 +799,125 @@ t('wordsearch placement/select/reverse/win',()=>{
       if(seen.has(k))dup++;seen.add(k);}));return dup;}
   assert(wordsearch.rating(s).length>0);});
 console.log('batch12: '+n+' tests total passed');
+
+const mancala=require('../bronze-mancala/logic.js');
+const typist=require('../quartz-typist/logic.js');
+const poker=require('../emerald-poker/logic.js');
+const claw=require('../golden-claw/logic.js');
+const hockey=require('../platinum-air-hockey/logic.js');
+t('mancala sow/store extra/capture/illegal/ai full game',()=>{
+  let s=mancala.make();
+  assert.strictEqual(s.pits.reduce((a,b)=>a+b,0),48);
+  assert(!mancala.move(s,7).ok); // house pit on your turn
+  const r=mancala.move(s,2); // 3,4,5,store
+  assert(r.ok&&r.extra);assert.strictEqual(s.stores[0],1);assert.strictEqual(s.turn,0);
+  // crafted capture: last seed into empty own pit 5, opposite pit 6 holds 5
+  s=mancala.make();s.pits=[0,0,0,0,1,0,5,0,0,0,0,0];s.turn=0;
+  const c=mancala.move(s,4);
+  assert.strictEqual(c.captured,6);assert.strictEqual(s.stores[0],6);
+  assert.strictEqual(s.pits[5],0);assert.strictEqual(s.pits[6],0);
+  // house store is not skipped, player store is
+  s=mancala.make();s.pits=Array(12).fill(0);s.pits[11]=2;s.pits[0]=3;s.pits[6]=1;s.turn=1;
+  mancala.move(s,11);assert.strictEqual(s.stores[1],1);assert.strictEqual(s.pits[0],4);
+  // full game vs AI terminates, seeds conserved
+  let g=mancala.make(),guard=0;
+  while(!g.over&&guard++<1000){
+    if(g.turn===0){const pit=g.pits.findIndex((n,i)=>i<6&&n>0);assert(pit>=0);mancala.move(g,pit);}
+    else{const pit=mancala.aiMove(g);assert(pit>=6&&pit<12);mancala.move(g,pit);}
+    assert.strictEqual(g.pits.reduce((a,b)=>a+b,0)+g.stores[0]+g.stores[1],48);}
+  assert(g.over);assert.strictEqual(g.stores[0]+g.stores[1],48);
+  assert(mancala.rating(g).length>0);});
+t('typist queue/submit/streak/wpm/accuracy/timer',()=>{
+  const s=typist.make(()=>0.5);
+  assert.strictEqual(s.queue.length,60);
+  for(let i=1;i<s.queue.length;i++)assert(s.queue[i]!==s.queue[i-1]);
+  const w=typist.current(s);
+  const r=typist.submit(s,' '+w.toUpperCase()+' ');
+  assert(r.correct);assert.strictEqual(r.points,w.length*10+5);
+  assert.strictEqual(s.correct,1);assert.strictEqual(s.streak,1);
+  const bad=typist.submit(s,'zzzzzz');
+  assert(!bad.correct);assert.strictEqual(s.streak,0);assert.strictEqual(s.wrong,1);
+  assert.strictEqual(typist.accuracy(s),50);
+  s.chars=250;assert.strictEqual(typist.wpm(s,60),50);
+  typist.tick(s,61);assert(s.over);assert.strictEqual(s.timeLeft,0);
+  assert(!typist.submit(s,w).ok);assert(typist.rating(s).length>0);});
+t('poker evaluate all categories + deal/hold/draw/bet',()=>{
+  const C=(r,s)=>({r,s});
+  assert.strictEqual(poker.evaluate([C(10,0),C(11,0),C(12,0),C(13,0),C(14,0)]).mult,250);
+  assert.strictEqual(poker.evaluate([C(5,1),C(6,1),C(7,1),C(8,1),C(9,1)]).name,'Straight Flush');
+  assert.strictEqual(poker.evaluate([C(9,0),C(9,1),C(9,2),C(9,3),C(2,0)]).mult,25);
+  assert.strictEqual(poker.evaluate([C(9,0),C(9,1),C(9,2),C(2,3),C(2,0)]).name,'Full House');
+  assert.strictEqual(poker.evaluate([C(2,2),C(5,2),C(7,2),C(9,2),C(13,2)]).name,'Flush');
+  assert.strictEqual(poker.evaluate([C(14,0),C(2,1),C(3,2),C(4,3),C(5,0)]).name,'Straight'); // wheel
+  assert.strictEqual(poker.evaluate([C(7,0),C(7,1),C(7,2),C(2,3),C(13,0)]).mult,3);
+  assert.strictEqual(poker.evaluate([C(7,0),C(7,1),C(3,2),C(3,3),C(13,0)]).mult,2);
+  assert.strictEqual(poker.evaluate([C(11,0),C(11,1),C(3,2),C(5,3),C(13,0)]).mult,1);
+  assert.strictEqual(poker.evaluate([C(10,0),C(10,1),C(3,2),C(5,3),C(13,0)]).mult,0); // tens don't pay
+  const s=poker.make();assert.strictEqual(s.balance,500);
+  assert(poker.deal(s,()=>0.42));assert.strictEqual(s.hand.length,5);
+  assert.strictEqual(new Set(s.hand.map(poker.label)).size,5);
+  assert.strictEqual(s.balance,490);assert(!poker.deal(s));
+  const kept=s.hand[0];poker.toggleHold(s,0);
+  const res=poker.draw(s);assert(res);assert.strictEqual(s.hand[0],kept);
+  assert.strictEqual(s.balance,490+res.mult*10);assert.strictEqual(s.hands,1);
+  assert.strictEqual(poker.cycleBet(s),20);
+  for(let i=0;i<200;i++){const g=poker.make();poker.deal(g,Math.random);
+    for(let k=0;k<5;k++)if(g.hand[k].r>=11)poker.toggleHold(g,k);
+    poker.draw(g);assert(g.balance>=490&&g.balance<=490+2500);}
+  assert(poker.rating(s).length>0);});
+t('claw make/move/grip/drop/slip/over',()=>{
+  const s=claw.make(()=>0.5);
+  assert.strictEqual(s.prizes.length,9);assert.strictEqual(s.attempts,10);
+  assert(claw.gripChance(0,false)>claw.gripChance(5,false));
+  assert(claw.gripChance(0,true)<claw.gripChance(0,false));
+  assert.strictEqual(claw.gripChance(20,false),0);
+  claw.move(s,1000);assert.strictEqual(s.clawX,96);
+  claw.move(s,-1000);assert.strictEqual(s.clawX,4);
+  // dead-centre drop with lucky grip catches
+  const target=s.prizes[0];s.clawX=target.x;
+  const r=claw.drop(s,()=>0);
+  assert(r.caught);assert.strictEqual(s.score,target.value);assert(target.taken);
+  // unlucky grip slips
+  const s2=claw.make(()=>0.5);s2.clawX=s2.prizes[2].x;
+  const slip=claw.drop(s2,()=>0.999);
+  assert(!slip.caught);assert.strictEqual(slip.reason,'slipped');assert.strictEqual(s2.score,0);
+  // far from everything = empty
+  const s3=claw.make(()=>0.5);s3.prizes.forEach(p=>p.x=90);s3.clawX=4;
+  assert.strictEqual(claw.drop(s3,()=>0).reason,'empty');
+  // attempts run out
+  const s4=claw.make(()=>0.5);
+  for(let i=0;i<10;i++)claw.drop(s4,()=>0.999);
+  assert(s4.over);assert(!claw.drop(s4,()=>0).ok);
+  assert(claw.rating(s).length>0);});
+t('air hockey move clamp/bounce/paddle/goal/win',()=>{
+  const s=hockey.make();
+  hockey.movePlayer(s,-100,0);
+  assert.strictEqual(s.player.x,hockey.PAD_R);
+  assert(s.player.y>=hockey.H/2+hockey.PAD_R); // stays in own half
+  // side wall bounce
+  s.puck={x:10,y:320,vx:-300,vy:0};hockey.step(s,1/60);
+  assert(s.puck.vx>0);assert(s.puck.x>=hockey.PUCK_R);
+  // paddle hit sends puck back up and speeds it up
+  const s2=hockey.make();s2.player={x:210,y:560};
+  s2.puck={x:210,y:520,vx:0,vy:300};
+  assert(hockey.hitPad(s2,s2.player));assert(s2.puck.vy<0);
+  assert(Math.hypot(s2.puck.vx,s2.puck.vy)>=340);
+  // goal through the top mouth
+  const s3=hockey.make();s3.puck={x:hockey.W/2,y:2,vx:0,vy:-400};
+  s3.house={x:40,y:70};
+  let goal=null;for(let i=0;i<30&&goal===null;i++)goal=hockey.step(s3,1/60).goal;
+  assert.strictEqual(goal,0);assert.strictEqual(s3.score[0],1);
+  // outside the mouth the end wall bounces
+  const s4=hockey.make();s4.puck={x:30,y:16,vx:0,vy:-300};s4.house={x:300,y:70};
+  hockey.step(s4,1/60);assert(s4.puck.vy>0);assert.strictEqual(s4.score[0],0);
+  // win at 7
+  const s5=hockey.make();s5.score=[6,3];s5.puck={x:hockey.W/2,y:2,vx:0,vy:-400};s5.house={x:40,y:70};
+  for(let i=0;i<30&&!s5.over;i++)hockey.step(s5,1/60);
+  assert(s5.over);assert.strictEqual(s5.winner,0);assert(hockey.rating(s5).length>0);
+  // long rally stays in bounds
+  const s6=hockey.make();
+  for(let i=0;i<3600&&!s6.over;i++){hockey.movePlayer(s6,s6.puck.x,Math.max(s6.puck.y,hockey.H/2+60));
+    hockey.step(s6,1/60);
+    assert(s6.puck.x>=hockey.PUCK_R-0.01&&s6.puck.x<=hockey.W-hockey.PUCK_R+0.01);}
+});
+console.log('batch13: '+n+' tests total passed');
