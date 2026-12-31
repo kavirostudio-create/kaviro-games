@@ -1,3 +1,5 @@
+Canonical arcade: https://kavirostudio.com/games/ — this repository remains as a fallback so older links keep working.
+
 # Kaviro Games
 
 Eighty-five small browser games by Kaviro Studio — no installs, no ads, phone and desktop.
@@ -91,7 +93,7 @@ Eighty-five small browser games by Kaviro Studio — no installs, no ads, phone 
 | Tower Crane | Stacking | `tower-crane/` |
 | Honeycomb Words | Spelling Bee | `honeycomb-words/` |
 
-Live: https://kavirostudio-create.github.io/kaviro-games/
+Live: https://kavirostudio.com/games/
 
 Each game is plain HTML/CSS/JS with its logic in a testable `logic.js`.
 Run tests: `node tests/test_games.js && node tests/test_day3.js && node tests/test_stream1.js && node tests/test_volume1239.js`
